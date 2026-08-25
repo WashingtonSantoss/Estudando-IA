@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA Aplicada — Modelos, Agentes, Engenharia e Governança</title>
+<meta name="description" content="Material de estudo sobre LLMs, RAG, agentes, Spec-Driven Development, avaliação, MCP, A2A e governança de IA, a partir do Workshop de Inteligência Artificial da UNIP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E9EAE4;
+  --paper-2:#F3F4EF;
+  --ink:#14171C;
+  --ink-soft:#4B5159;
+  --line:#C6C9BE;
+  --cobalt:#2438D8;
+  --amber:#C6811B;
+  --rail-w:260px;
+  --maxw:720px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Source Serif 4",Georgia,serif;font-size:18px;line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;background-position:-1px -1px;
+}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(233,234,228,.15),var(--paper) 70%);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1}
+a{color:var(--cobalt)}
+::selection{background:var(--cobalt);color:#fff}
+
+/* ---------- progresso ---------- */
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--cobalt);z-index:60}
+
+/* ---------- hero ---------- */
+header.hero{padding:9vh 24px 6vh;border-bottom:1px solid var(--line)}
+.hero-inner{max-width:1080px;margin:0 auto}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:14px;margin-bottom:34px}
+.eyebrow span{border-bottom:1px solid var(--line);padding-bottom:2px}
+h1{
+  font-family:"Bricolage Grotesque",sans-serif;font-weight:800;
+  font-size:clamp(2.4rem,7.2vw,5.4rem);line-height:.98;letter-spacing:-.035em;margin:0 0 28px;
+  max-width:15ch;
+}
+h1 em{font-style:normal;color:var(--cobalt)}
+.lede{font-size:clamp(1.05rem,2.1vw,1.35rem);max-width:56ch;color:var(--ink-soft)}
+.meta{margin-top:40px;display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line)}
+.meta div{flex:1 1 190px;padding:16px 20px 16px 0;border-right:1px solid var(--line)}
+.meta div:last-child{border-right:0}
+.meta dt{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+.meta dd{margin:0;font-family:"Bricolage Grotesque",sans-serif;font-weight:600;font-size:1rem}
+
+/* ---------- layout ---------- */
+.shell{max-width:1080px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:var(--rail-w) 1fr;gap:56px;align-items:start}
+nav.rail{position:sticky;top:32px;padding:56px 0;font-family:"IBM Plex Mono",monospace;font-size:12px}
+.rail h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:500;margin:0 0 18px;font-family:inherit}
+.rail ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.rail li a{display:block;padding:7px 0 7px 16px;margin-left:-1px;border-left:1px solid transparent;color:var(--ink-soft);text-decoration:none;line-height:1.35}
+.rail li a:hover{color:var(--ink)}
+.rail li a.on{color:var(--cobalt);border-left:2px solid var(--cobalt);font-weight:600}
+.rail .num{opacity:.5;margin-right:8px}
+
+main{padding:56px 0 0;max-width:var(--maxw)}
+
+/* ---------- camadas + seções ---------- */
+.layer{margin:0 0 8px;padding-top:40px}
+.layer-tag{
+  display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--paper);background:var(--ink);padding:5px 10px;border-radius:2px;
+}
+section.post{padding:38px 0 46px;border-bottom:1px solid var(--line)}
+section.post:last-of-type{border-bottom:0}
+.post-num{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--amber);letter-spacing:.1em;display:block;margin-bottom:10px}
+h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.12;font-size:clamp(1.5rem,3.6vw,2.1rem);margin:0 0 20px}
+h4{font-family:"Bricolage Grotesque",sans-serif;font-weight:600;font-size:1.12rem;letter-spacing:-.01em;margin:32px 0 10px}
+p{margin:0 0 18px}
+ul{margin:0 0 20px;padding-left:0;list-style:none}
+ul li{position:relative;padding-left:22px;margin-bottom:7px}
+ul li::before{content:"";position:absolute;left:2px;top:.68em;width:7px;height:1px;background:var(--amber)}
+strong{font-weight:600}
+
+/* ---------- diagramas de fluxo ---------- */
+.flow{
+  font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.5;
+  background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--cobalt);
+  padding:18px 20px;margin:0 0 24px;display:flex;flex-wrap:wrap;gap:8px 4px;align-items:center;
+}
+.flow b{font-weight:500;background:#fff;border:1px solid var(--line);padding:5px 9px;border-radius:2px;white-space:nowrap}
+.flow i{font-style:normal;color:var(--cobalt);padding:0 2px}
+.flow.loop{border-left-color:var(--amber)}
+.flow.loop i{color:var(--amber)}
+
+.quote{
+  margin:0 0 24px;padding:4px 0 4px 22px;border-left:2px solid var(--ink);
+  font-size:1.12rem;font-style:italic;color:var(--ink)
+}
+.note{
+  background:var(--paper-2);border:1px solid var(--line);padding:18px 20px;margin:0 0 24px;
+  font-size:.94rem;
+}
+.note b{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:8px;font-weight:600}
+
+/* comparação em duas colunas */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);margin:0 0 24px;background:var(--paper-2)}
+.split > div{padding:20px}
+.split > div:first-child{border-right:1px solid var(--line)}
+.split h5{margin:0 0 8px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.split p{margin:0;font-size:.96rem}
+
+/* pilha final */
+.stack{border:1px solid var(--ink);margin:8px 0 24px;background:var(--paper-2)}
+.stack div{display:flex;gap:16px;align-items:baseline;padding:13px 18px;border-bottom:1px solid var(--line)}
+.stack div:last-child{border-bottom:0}
+.stack .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt);min-width:132px;font-weight:600}
+.stack .v{font-family:"Bricolage Grotesque",sans-serif;font-size:.98rem}
+
+footer{border-top:1px solid var(--line);margin-top:70px;padding:56px 24px 80px;background:var(--paper-2)}
+.foot-inner{max-width:1080px;margin:0 auto}
+footer h4{margin-top:0}
+footer p,footer li{color:var(--ink-soft);font-size:.95rem}
+.credit{font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:2;margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+
+a:focus-visible,button:focus-visible{outline:2px solid var(--cobalt);outline-offset:3px}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;gap:0}
+  nav.rail{position:static;padding:40px 0 0;border-bottom:1px solid var(--line)}
+  .rail ol{columns:2;column-gap:20px}
+  main{padding-top:24px}
+  .split{grid-template-columns:1fr}
+  .split > div:first-child{border-right:0;border-bottom:1px solid var(--line)}
+  .stack div{flex-direction:column;gap:4px}
+  body{font-size:17px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="wrap">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">
+      <span>Material de estudo</span>
+      <span>Workshop de IA · UNIP</span>
+      <span>03 ago 2026</span>
+    </div>
+    <h1>O modelo é a peça fácil. O sistema <em>ao redor dele</em> é a engenharia.</h1>
+    <p class="lede">Vinte e um tópicos sobre modelos, recuperação de conhecimento, agentes, especificação, avaliação, integração e governança — organizados como uma pilha, da escolha do motor até os limites que impedem que ele saia do lugar.</p>
+    <dl class="meta">
+      <div><dt>Palestrante</dt><dd>Dr. Marcelo Nogueira</dd></div>
+      <div><dt>Instituição</dt><dd>Universidade Paulista — UNIP</dd></div>
+      <div><dt>Leitura</dt><dd>≈ 25 minutos</dd></div>
+      <div><dt>Nível</dt><dd>Introdutório a intermediário</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="shell">
+
+<nav class="rail" aria-label="Sumário">
+  <h2>A pilha</h2>
+  <ol>
+    <li><a href="#s1"><span class="num">01</span>Da IA aos agentes</a></li>
+    <li><a href="#s2"><span class="num">02</span>LLM, SLM e VLM</a></li>
+    <li><a href="#s3"><span class="num">03</span>RAG</a></li>
+    <li><a href="#s4"><span class="num">04</span>GraphRAG</a></li>
+    <li><a href="#s5"><span class="num">05</span>Workflow × agente</a></li>
+    <li><a href="#s6"><span class="num">06</span>Loop engineering</a></li>
+    <li><a href="#s7"><span class="num">07</span>Condições de parada</a></li>
+    <li><a href="#s8"><span class="num">08</span>Engenharia antes da ferramenta</a></li>
+    <li><a href="#s9"><span class="num">09</span>SDD</a></li>
+    <li><a href="#s10"><span class="num">10</span>Requirements × design-first</a></li>
+    <li><a href="#s11"><span class="num">11</span>EDD</a></li>
+    <li><a href="#s12"><span class="num">12</span>O que avaliar</a></li>
+    <li><a href="#s13"><span class="num">13</span>MCP</a></li>
+    <li><a href="#s14"><span class="num">14</span>A2A</a></li>
+    <li><a href="#s15"><span class="num">15</span>Fundamentos permanecem</a></li>
+    <li><a href="#s16"><span class="num">16</span>Governança</a></li>
+    <li><a href="#s17"><span class="num">17</span>Dívida de compreensão</a></li>
+    <li><a href="#s18"><span class="num">18</span>HITL, HOTL, HOOTL</a></li>
+    <li><a href="#s19"><span class="num">19</span>Guardrails</a></li>
+    <li><a href="#s20"><span class="num">20</span>Unindo os conceitos</a></li>
+    <li><a href="#s21"><span class="num">21</span>Conclusão</a></li>
+  </ol>
+</nav>
+
+<main>
+
+  <p style="font-size:1.06rem">Este material nasceu do Workshop de Inteligência Artificial ministrado pelo Dr. Marcelo Nogueira na UNIP, em 03 de agosto de 2026. Os tópicos apresentados no encontro serviram de ponto de partida; a organização, os exemplos e o aprofundamento técnico foram desenvolvidos depois, com finalidade educacional.</p>
+
+  <!-- ===== CAMADA 1 ===== -->
+  <div class="layer"><span class="layer-tag">Camada 1 — Modelo</span></div>
+
+  <section class="post" id="s1">
+    <span class="post-num">01</span>
+    <h3>Da Inteligência Artificial aos agentes</h3>
+    <p>A Inteligência Artificial não surgiu com os modelos generativos atuais. Suas bases remontam às primeiras discussões sobre máquinas capazes de reproduzir comportamentos considerados inteligentes, especialmente a partir da década de 1950.</p>
+    <p>Com a evolução da capacidade computacional, dos algoritmos e do volume de dados disponível, a área passou por diferentes fases até chegar aos modelos generativos e aos sistemas baseados em agentes.</p>
+    <p>Essa trajetória importa porque mostra que as tecnologias atuais não representam uma ruptura completa com o passado: muitos dos fundamentos usados hoje são evoluções de conceitos estudados durante décadas.</p>
+    <p>A mudança recente mais relevante está na passagem de sistemas que apenas <strong>respondem a solicitações</strong> para sistemas capazes de <strong>planejar, usar ferramentas, consultar informações, executar ações e avaliar resultados</strong>. É nesse cenário que os agentes ganham importância.</p>
+  </section>
+
+  <section class="post" id="s2">
+    <span class="post-num">02</span>
+    <h3>LLM, SLM e VLM: motores diferentes para necessidades diferentes</h3>
+    <p>Nem todo sistema de IA usa o mesmo tipo de modelo. Uma analogia útil é pensar em <strong>motores especializados</strong>: dependendo do problema, escolhemos um motor diferente.</p>
+
+    <h4>LLM — Large Language Model</h4>
+    <p>Modelo de linguagem de grande escala, desenvolvido para compreender e gerar linguagem natural. Costuma dar conta de:</p>
+    <ul>
+      <li>responder perguntas;</li>
+      <li>produzir e revisar textos;</li>
+      <li>resumir documentos;</li>
+      <li>auxiliar na programação;</li>
+      <li>interpretar instruções;</li>
+      <li>extrair informações e classificar conteúdos;</li>
+      <li>participar de sistemas baseados em agentes.</li>
+    </ul>
+    <div class="note"><b>Ponto de atenção</b>O LLM não deve ser confundido com o sistema completo. Em uma aplicação de IA, o modelo pode ser apenas <strong>um dos componentes da arquitetura</strong>.</div>
+
+    <h4>SLM — Small Language Model</h4>
+    <p>Modelos menores. Costumam ter menor capacidade geral que os grandes modelos, mas trazem vantagens concretas:</p>
+    <ul>
+      <li>menor consumo computacional;</li>
+      <li>menor latência;</li>
+      <li>possibilidade de execução local;</li>
+      <li>menor custo;</li>
+      <li>maior controle sobre determinados ambientes;</li>
+      <li>uso em dispositivos com recursos limitados.</li>
+    </ul>
+    <p>Escolher simplesmente o maior modelo disponível nem sempre é a melhor decisão. A escolha depende do problema.</p>
+
+    <h4>VLM — Vision-Language Model</h4>
+    <p>Combina capacidades de linguagem e de visão, permitindo trabalhar não só com texto, mas também interpretar elementos visuais:</p>
+    <ul>
+      <li>interpretação de imagens;</li>
+      <li>análise de documentos;</li>
+      <li>compreensão de gráficos;</li>
+      <li>análise de interfaces;</li>
+      <li>reconhecimento contextual de elementos visuais.</li>
+    </ul>
+    <p>É o que aproxima os sistemas de IA de aplicações multimodais, em que diferentes tipos de informação são processados em conjunto.</p>
+  </section>
+
+  <!-- ===== CAMADA 2 ===== -->
+  <div class="layer"><span class="layer-tag">Camada 2 — Conhecimento</span></div>
+
+  <section class="post" id="s3">
+    <span class="post-num">03</span>
+    <h3>RAG — Retrieval-Augmented Generation</h3>
+    <p>Um problema comum dos modelos de linguagem é que o conhecimento necessário para responder a determinada pergunta pode não estar adequadamente presente no modelo. Uma estratégia para resolver isso é o RAG.</p>
+    <div class="flow">
+      <b>Pergunta</b><i>→</i><b>Busca de informações relevantes</b><i>→</i><b>Contexto</b><i>→</i><b>Modelo</b><i>→</i><b>Resposta</b>
+    </div>
+    <p>Em vez de depender exclusivamente do conhecimento previamente incorporado ao modelo, o sistema procura informações em uma fonte externa e entrega os conteúdos relevantes como contexto.</p>
+    <p>Imagine uma empresa com milhares de documentos internos. Quando alguém pergunta:</p>
+    <p class="quote">“Qual é o procedimento utilizado pela empresa para determinado atendimento?”</p>
+    <p>o sistema localiza os trechos mais relacionados à pergunta e os entrega ao modelo antes da geração da resposta.</p>
+  </section>
+
+  <section class="post" id="s4">
+    <span class="post-num">04</span>
+    <h3>GraphRAG: quando a relação importa tanto quanto o texto</h3>
+    <p>O GraphRAG amplia a ideia do RAG ao usar também relações estruturadas entre informações. Enquanto o RAG tradicional procura conteúdos semanticamente semelhantes, uma abordagem baseada em grafos representa <strong>entidades + relacionamentos + contexto</strong>.</p>
+    <div class="flow">
+      <b>Cliente</b><i>—possui→</i><b>Contrato</b><i>—pertence→</i><b>Serviço</b><i>—possui→</i><b>Equipamento</b><i>—apresentou→</i><b>Falha</b>
+    </div>
+    <p>Aqui não estamos mais trabalhando apenas com textos parecidos: estamos representando <strong>como as informações estão conectadas</strong>. Essa topologia é especialmente útil quando compreender os relacionamentos é tão importante quanto localizar documentos.</p>
+  </section>
+
+  <!-- ===== CAMADA 3 ===== -->
+  <div class="layer"><span class="layer-tag">Camada 3 — Orquestração</span></div>
+
+  <section class="post" id="s5">
+    <span class="post-num">05</span>
+    <h3>Workflow × agente</h3>
+    <p>Um workflow tem um caminho previamente determinado:</p>
+    <div class="flow">
+      <b>Receber solicitação</b><i>→</i><b>Validar dados</b><i>→</i><b>Consultar banco</b><i>→</i><b>Gerar documento</b><i>→</i><b>Enviar resposta</b>
+    </div>
+    <p>Existe uma sequência conhecida e o sistema executa aquilo que foi programado. Um agente, por outro lado, tem maior capacidade de decidir <strong>como</strong> atingir determinado objetivo: recebe uma tarefa, analisa o contexto disponível, seleciona ferramentas, consulta dados, executa uma ação, observa o resultado e decide o próximo passo.</p>
+    <div class="split">
+      <div><h5>Workflow</h5><p>“Execute estes passos.”</p></div>
+      <div><h5>Agente</h5><p>“Este é o objetivo. Analise o contexto e determine os próximos passos dentro dos limites permitidos.”</p></div>
+    </div>
+    <p>Isso não significa que agentes eliminem workflows. Na prática, arquiteturas combinam os dois.</p>
+  </section>
+
+  <section class="post" id="s6">
+    <span class="post-num">06</span>
+    <h3>Loop engineering — colocando o agente em movimento</h3>
+    <p>Um agente normalmente não realiza apenas uma ação; ele trabalha em ciclos.</p>
+    <div class="flow loop">
+      <b>Objetivo</b><i>→</i><b>Planejamento</b><i>→</i><b>Ação</b><i>→</i><b>Observação</b><i>→</i><b>Avaliação</b><i>→</i><b>Nova decisão</b><i>↩</i>
+    </div>
+    <p>O agente recebe um objetivo, analisa o problema, seleciona uma ação, executa uma ferramenta, observa o resultado e verifica se o objetivo foi alcançado. Caso não tenha sido, realiza outra ação. Esse comportamento forma um <strong>loop</strong>.</p>
+    <p>Permitir que um agente execute ciclos indefinidamente, porém, seria perigoso e pouco eficiente. Uma arquitetura adequada precisa estabelecer critérios claros de controle.</p>
+  </section>
+
+  <section class="post" id="s7">
+    <span class="post-num">07</span>
+    <h3>Condições de parada e limites</h3>
+    <p>Todo ciclo precisa saber quando terminar. Uma <strong>condição de parada</strong> determina quando o objetivo esperado foi atingido — por exemplo, um agente encarregado de localizar determinado documento encerra a tarefa quando encontra e valida o documento correto.</p>
+    <p>Além disso, é preciso definir <strong>limites</strong>:</p>
+    <ul>
+      <li>quantidade máxima de tentativas;</li>
+      <li>tempo máximo de execução;</li>
+      <li>orçamento máximo;</li>
+      <li>ferramentas autorizadas;</li>
+      <li>operações proibidas;</li>
+      <li>nível de confiança mínimo;</li>
+      <li>necessidade de aprovação humana.</li>
+    </ul>
+    <p>Um agente que não consegue resolver um problema depois de várias tentativas não deveria continuar tentando indefinidamente: pode interromper o processo e solicitar intervenção humana.</p>
+    <div class="note"><b>Regra prática</b>Automação sem limites pode escalar produtividade — mas também escala erros.</div>
+  </section>
+
+  <!-- ===== CAMADA 4 ===== -->
+  <div class="layer"><span class="layer-tag">Camada 4 — Especificação</span></div>
+
+  <section class="post" id="s8">
+    <span class="post-num">08</span>
+    <h3>Engenharia antes da ferramenta</h3>
+    <p class="quote">Um engenheiro civil não começa uma construção sem projeto. Em software, a lógica deveria ser semelhante.</p>
+    <p>Ferramentas de IA produzem código rapidamente. Produzir código rapidamente, porém, não significa produzir um bom sistema. Antes da implementação ainda precisamos compreender o problema, os requisitos, as regras de negócio, a arquitetura, as restrições, os riscos e os critérios de sucesso.</p>
+    <p>A IA aumenta a velocidade de execução — e por isso uma especificação incorreta também é executada em alta velocidade.</p>
+  </section>
+
+  <section class="post" id="s9">
+    <span class="post-num">09</span>
+    <h3>SDD — Spec-Driven Development</h3>
+    <p>O Spec-Driven Development coloca a especificação em posição central. Em vez de começar pedindo código a uma IA, constrói-se primeiro uma descrição clara do que deve existir: requisitos, comportamentos esperados, regras, arquitetura, restrições, interfaces, critérios de aceitação e casos extremos.</p>
+    <p>A ideia é reduzir a distância entre <strong>o que queremos construir</strong> e <strong>o que a IA ou o desenvolvedor efetivamente implementa</strong>. A especificação passa a funcionar como fonte compartilhada de contexto entre pessoas e agentes de desenvolvimento.</p>
+  </section>
+
+  <section class="post" id="s10">
+    <span class="post-num">10</span>
+    <h3>Requirements-first e Design-first</h3>
+    <p>Projetos diferentes exigem pontos de partida diferentes.</p>
+    <h4>Requirements-first</h4>
+    <p>Primeiro entender <strong>o que o sistema precisa fazer</strong>; depois avançar para decisões de arquitetura e implementação.</p>
+    <div class="flow"><b>Problema</b><i>→</i><b>Requisitos</b><i>→</i><b>Arquitetura</b><i>→</i><b>Implementação</b></div>
+    <p>Útil quando o domínio, as necessidades dos usuários ou as regras de negócio ainda precisam ser descobertos e documentados.</p>
+    <h4>Design-first</h4>
+    <p>Em outros casos, parte da arquitetura ou das restrições técnicas já está definida e o desenvolvimento precisa se adaptar a esse contexto.</p>
+    <div class="flow"><b>Arquitetura existente</b><i>→</i><b>Restrições</b><i>→</i><b>Especificação</b><i>→</i><b>Implementação</b></div>
+    <p>Aparece com frequência em sistemas legados e em projetos que precisam integrar uma infraestrutura existente. O ponto central é compreender o <strong>ponto de partida arquitetural</strong> antes de pedir que um agente simplesmente gere código.</p>
+  </section>
+
+  <!-- ===== CAMADA 5 ===== -->
+  <div class="layer"><span class="layer-tag">Camada 5 — Avaliação</span></div>
+
+  <section class="post" id="s11">
+    <span class="post-num">11</span>
+    <h3>EDD — Eval-Driven Development</h3>
+    <p>Sistemas tradicionais são avaliados por testes determinísticos: <strong>2 + 2 deve retornar 4</strong>. Uma aplicação baseada em modelos generativos apresenta outro problema — a mesma pergunta pode gerar respostas diferentes, sendo várias delas corretas.</p>
+    <p>O Eval-Driven Development usa avaliações sistemáticas para determinar se o comportamento do sistema está dentro dos critérios esperados. Em vez de perguntar apenas “funcionou?”, é preciso perguntar:</p>
+    <p class="quote">“Com que frequência funciona corretamente, em quais cenários, com quais tipos de entrada e segundo quais critérios?”</p>
+  </section>
+
+  <section class="post" id="s12">
+    <span class="post-num">12</span>
+    <h3>O que podemos avaliar?</h3>
+    <p>Uma aplicação de IA pode ser avaliada em diferentes dimensões:</p>
+    <ul>
+      <li>precisão;</li>
+      <li>relevância;</li>
+      <li>fidelidade às fontes;</li>
+      <li>segurança;</li>
+      <li>cumprimento de instruções;</li>
+      <li>consistência;</li>
+      <li>latência e custo;</li>
+      <li>utilização correta de ferramentas;</li>
+      <li>comportamento diante de situações inesperadas.</li>
+    </ul>
+    <div class="flow"><b>Dataset</b><i>+</i><b>Critério de sucesso</b><i>+</i><b>Avaliador</b></div>
+    <p>O avaliador pode ser código tradicional (quando existe resposta objetiva), outro modelo (para aspectos subjetivos) ou uma pessoa (quando é necessário julgamento humano especializado). Avaliar IA generativa exige mais do que aplicar os mesmos testes usados em software determinístico.</p>
+  </section>
+
+  <!-- ===== CAMADA 6 ===== -->
+  <div class="layer"><span class="layer-tag">Camada 6 — Integração</span></div>
+
+  <section class="post" id="s13">
+    <span class="post-num">13</span>
+    <h3>MCP — Model Context Protocol</h3>
+    <p>À medida que agentes passam a usar sistemas externos, surge um problema: como conectar modelos e agentes a ferramentas e fontes de contexto de maneira padronizada? É nesse cenário que protocolos como o MCP ganham importância.</p>
+    <div class="flow"><b>Agente</b><i>↔</i><b>MCP</b><i>↔</i><b>Ferramentas / Dados</b></div>
+    <p>Essas ferramentas representam diferentes capacidades disponibilizadas ao agente, conforme a implementação e as permissões existentes. Uma forma simples de memorizar: <strong>MCP → agentes utilizando ferramentas</strong>.</p>
+  </section>
+
+  <section class="post" id="s14">
+    <span class="post-num">14</span>
+    <h3>A2A — Agent-to-Agent</h3>
+    <p>Quando vários agentes especializados participam de um sistema, surge outra questão: como eles colaboram? É disso que trata a comunicação Agent-to-Agent.</p>
+    <div class="split">
+      <div><h5>MCP</h5><p>agente ↔ ferramentas</p></div>
+      <div><h5>A2A</h5><p>agente ↔ agente</p></div>
+    </div>
+    <div class="flow"><b>Agente de atendimento</b><i>→</i><b>Agente financeiro</b><i>→</i><b>Agente de análise</b><i>→</i><b>Agente de execução</b></div>
+    <p>Cada agente pode ter responsabilidades e capacidades distintas. Uma arquitetura multiagente precisa definir como esses participantes descobrem capacidades, trocam contexto, delegam tarefas e retornam resultados.</p>
+  </section>
+
+  <!-- ===== CAMADA 7 ===== -->
+  <div class="layer"><span class="layer-tag">Camada 7 — Supervisão e governança</span></div>
+
+  <section class="post" id="s15">
+    <span class="post-num">15</span>
+    <h3>Ferramentas mudam; fundamentos permanecem</h3>
+    <p>Frameworks surgem e desaparecem, modelos evoluem, protocolos mudam, interfaces são substituídas. Continuam fundamentais: arquitetura, algoritmos, estruturas de dados, redes, segurança, requisitos, testes, protocolos, observabilidade e engenharia de software.</p>
+    <p>Aprender uma ferramenta ensina <strong>como utilizá-la</strong>. Compreender os fundamentos ajuda a entender <strong>por que ela funciona e quando deve ser utilizada</strong>.</p>
+  </section>
+
+  <section class="post" id="s16">
+    <span class="post-num">16</span>
+    <h3>Governança da Inteligência Artificial</h3>
+    <p>Quanto maior a autonomia concedida a um sistema, maior precisa ser a preocupação com governança. Ela envolve responder claramente:</p>
+    <ul>
+      <li>Quem é responsável pelo sistema?</li>
+      <li>Quais dados ele pode acessar?</li>
+      <li>Quais ações pode executar?</li>
+      <li>Quais decisões precisam de aprovação?</li>
+      <li>Como suas ações são registradas?</li>
+      <li>Como erros são identificados?</li>
+      <li>Como interromper uma operação?</li>
+      <li>Como auditar uma decisão posteriormente?</li>
+    </ul>
+    <p>Uma arquitetura tecnicamente funcional não é automaticamente uma arquitetura segura.</p>
+  </section>
+
+  <section class="post" id="s17">
+    <span class="post-num">17</span>
+    <h3>A dívida de compreensão</h3>
+    <p>O uso intenso de IA pode criar um novo problema: sistemas que funcionam, mas que as próprias equipes deixam de compreender profundamente. Podemos chamar isso de <strong>dívida de compreensão</strong>.</p>
+    <p>Imagine uma equipe usando agentes para gerar rapidamente código, testes, infraestrutura, documentação e integrações. A produtividade aumenta. Mas se ninguém compreender bem o que está sendo produzido, a organização passa a acumular conhecimento que existe no sistema e não nas pessoas.</p>
+    <p>Quando surge uma falha crítica, aparece a pergunta:</p>
+    <p class="quote">“Quem realmente entende por que isso foi construído dessa maneira?”</p>
+    <p>A velocidade da IA não elimina a necessidade de compreensão humana.</p>
+  </section>
+
+  <section class="post" id="s18">
+    <span class="post-num">18</span>
+    <h3>HITL, HOTL e HOOTL</h3>
+    <p>Existem diferentes níveis de participação humana em sistemas automatizados.</p>
+    <h4>HITL — Human-in-the-Loop</h4>
+    <p>O humano participa diretamente de determinados pontos da decisão. Apropriado quando as decisões têm maior impacto ou exigem julgamento humano.</p>
+    <div class="flow"><b>IA analisa</b><i>→</i><b>IA recomenda</b><i>→</i><b>Humano aprova</b><i>→</i><b>Sistema executa</b></div>
+    <h4>HOTL — Human-on-the-Loop</h4>
+    <p>O sistema tem maior autonomia; o humano acompanha o processo e intervém quando necessário — como um supervisor acompanhando uma operação automatizada.</p>
+    <div class="flow"><b>IA analisa</b><i>→</i><b>decide</b><i>→</i><b>executa</b><i>↑</i><b>Humano supervisiona</b></div>
+    <h4>HOOTL — Human-out-of-the-Loop</h4>
+    <p>O sistema opera sem participação humana durante aquele processo. Representa um nível elevado de autonomia e exige controles proporcionais ao risco.</p>
+    <div class="flow"><b>IA</b><i>→</i><b>decisão</b><i>→</i><b>execução</b></div>
+    <p>Quanto maior o impacto potencial de uma decisão, maior deve ser a atenção dedicada à supervisão, à segurança e à responsabilização.</p>
+  </section>
+
+  <section class="post" id="s19">
+    <span class="post-num">19</span>
+    <h3>Guardrails</h3>
+    <p>Guardrails são <strong>barreiras de segurança e controle</strong> estabelecidas ao redor do sistema. Um agente não deveria receber acesso irrestrito só porque tecnicamente consegue usar determinada ferramenta.</p>
+    <ul>
+      <li>ferramentas permitidas;</li>
+      <li>dados acessíveis;</li>
+      <li>tipos de ações autorizadas;</li>
+      <li>limites financeiros;</li>
+      <li>validação de entradas e de saídas;</li>
+      <li>autenticação e autorização;</li>
+      <li>auditoria;</li>
+      <li>número máximo de operações;</li>
+      <li>intervenção humana.</li>
+    </ul>
+    <p>Um bom sistema não depende apenas da expectativa de que o modelo “se comporte corretamente”. Ele possui controles externos capazes de limitar aquilo que pode acontecer.</p>
+  </section>
+
+  <!-- ===== SÍNTESE ===== -->
+  <div class="layer"><span class="layer-tag">Síntese</span></div>
+
+  <section class="post" id="s20">
+    <span class="post-num">20</span>
+    <h3>Unindo os conceitos</h3>
+    <p>Os conceitos apresentados podem ser conectados em uma arquitetura mental:</p>
+    <div class="stack">
+      <div><span class="k">Modelo</span><span class="v">LLM / SLM / VLM</span></div>
+      <div><span class="k">Conhecimento</span><span class="v">RAG / GraphRAG</span></div>
+      <div><span class="k">Orquestração</span><span class="v">Workflow / Agentes / Loops</span></div>
+      <div><span class="k">Especificação</span><span class="v">SDD</span></div>
+      <div><span class="k">Avaliação</span><span class="v">EDD</span></div>
+      <div><span class="k">Integração</span><span class="v">MCP / A2A</span></div>
+      <div><span class="k">Supervisão</span><span class="v">HITL / HOTL / HOOTL</span></div>
+      <div><span class="k">Governança</span><span class="v">Guardrails + limites + auditoria + observabilidade</span></div>
+    </div>
+    <p>Construir aplicações modernas de IA não significa apenas selecionar um modelo. O verdadeiro trabalho de engenharia está em construir <strong>todo o sistema ao redor do modelo</strong>.</p>
+  </section>
+
+  <section class="post" id="s21">
+    <span class="post-num">21</span>
+    <h3>Conclusão</h3>
+    <p>O principal aprendizado do workshop é que a evolução da IA está deslocando parte do desafio de simplesmente produzir código para <strong>projetar, especificar, avaliar e controlar sistemas inteligentes</strong>.</p>
+    <p>Agentes executam tarefas, usam ferramentas e interagem com outros agentes. Mas autonomia sem arquitetura, avaliação e governança amplia erros na mesma velocidade em que amplia produtividade.</p>
+    <p>Para profissionais e estudantes de tecnologia, isso reforça a importância de continuar estudando fundamentos de Engenharia de Software enquanto novas práticas de IA são incorporadas. A pergunta deixa de ser apenas “o que a IA consegue fazer?” e passa a ser:</p>
+    <p class="quote">“Como podemos provar que ela está fazendo aquilo que deveria, dentro dos limites que definimos?”</p>
+  </section>
+
+</main>
+</div>
+
+<footer>
+  <div class="foot-inner">
+    <h4>Referências complementares para estudo</h4>
+    <ul>
+      <li>Large Language Models e modelos multimodais</li>
+      <li>Retrieval-Augmented Generation</li>
+      <li>Knowledge Graphs e GraphRAG</li>
+      <li>Sistemas de agentes</li>
+      <li>Spec-Driven Development e Eval-Driven Development</li>
+      <li>Model Context Protocol e comunicação Agent-to-Agent</li>
+      <li>Human-in-the-Loop</li>
+      <li>Governança, observabilidade e guardrails em sistemas de IA</li>
+    </ul>
+    <h4>Créditos e reconhecimento</h4>
+    <p>Este material de estudo foi desenvolvido a partir dos conteúdos, conceitos e reflexões apresentados no Workshop de Inteligência Artificial, realizado em 03 de agosto de 2026 na Universidade Paulista — UNIP, ministrado pelo Dr. Marcelo Nogueira. Os tópicos do workshop serviram como ponto de partida para pesquisa, organização e aprofundamento deste documento. O material complementar tem finalidade educacional e de compartilhamento de conhecimento.</p>
+    <div class="credit">
+      Palestrante — Dr. Marcelo Nogueira<br>
+      Workshop — Inteligência Artificial<br>
+      Instituição — Universidade Paulista (UNIP)<br>
+      Data — 03/08/2026
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('.rail a'));
+  var secs=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+
+  function onScroll(){
+    var h=document.documentElement;
+    var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;
+    bar.style.width=p+'%';
+    var idx=0;
+    for(var i=0;i<secs.length;i++){
+      if(secs[i] && secs[i].getBoundingClientRect().top<160) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('on',i===idx);});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+})();
+</script>
+</body>
+</html>
